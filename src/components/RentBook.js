@@ -1,63 +1,61 @@
 import React, { useState } from 'react';
 import { rentBook } from '../services/api';
-import { useNavigate } from 'react-router-dom';
 
-const RentBook = () => {
+const RentBook = ({ onSuccess }) => {
   const [bookId, setBookId] = useState('');
   const [memberId, setMemberId] = useState('');
   const [message, setMessage] = useState('');
-  const navigate = useNavigate();
 
   const handleRent = async () => {
     if (!bookId || !memberId) {
-      setMessage('Please enter both Book ID and Member ID');
+      setMessage('❌ Please enter both Book ID and Member ID');
       return;
     }
 
     try {
       const res = await rentBook(parseInt(bookId), parseInt(memberId));
-      const msg = res.data || '✅ Book rented successfully.';
-      setMessage(msg);
+      // SP may return string or object; normalize message
+      const msg = (res?.data?.message) ?? (typeof res?.data === 'string' ? res.data : JSON.stringify(res?.data));
+      setMessage(msg || '✅ Book rented successfully.');
 
-      // Redirect to Member Master to reflect changes
-      setTimeout(() => {
-        navigate('/members');
-      }, 1500);
+      // trigger app-level refresh
+      if (typeof onSuccess === 'function') onSuccess();
     } catch (err) {
-      setMessage('❌ Rent failed: ' + (err.response?.data?.error || 'Error occurred'));
+      console.error(err);
+      const errMsg = err?.response?.data?.error || err?.response?.data || err.message || 'Error occurred';
+      setMessage('❌ Rent failed: ' + errMsg);
     }
   };
 
   return (
     <div style={{ padding: '20px' }}>
-      <h2>📖 Rent a Book</h2>
+      <h2>📥 Rent a Book</h2>
 
-      <label>📘 Enter Book ID:</label>
       <input
         type="number"
+        placeholder="Enter Book ID"
         value={bookId}
         onChange={(e) => setBookId(e.target.value)}
-        placeholder="Enter Book ID"
-        style={{ padding: '10px', fontSize: '16px', width: '300px' }}
+        style={{ padding: '10px', fontSize: '16px', width: '250px' }}
       />
-
       <br /><br />
 
-      <label>👤 Enter Member ID:</label>
       <input
         type="number"
+        placeholder="Enter Member ID"
         value={memberId}
         onChange={(e) => setMemberId(e.target.value)}
-        placeholder="Enter Member ID"
-        style={{ padding: '10px', fontSize: '16px', width: '300px' }} 
+        style={{ padding: '10px', fontSize: '16px', width: '250px' }}
       />
-
       <br /><br />
-      <button onClick={handleRent}>Rent Book</button>
+
+      <button onClick={handleRent} style={{ padding: '10px 18px', cursor: 'pointer' }}>
+        Rent Book
+      </button>
 
       {message && (
-        <p style={{ marginTop: '20px', color: message.includes('✅') ? 'green' : 'red' }}>
-          {message}
+        <p style={{ marginTop: '20px', color: typeof message === 'string' && message.includes('✅') ? 'green' : 'red' }}>
+          {typeof message === 'string' ? message : JSON.stringify(message)}
         </p>
       )}
     </div>

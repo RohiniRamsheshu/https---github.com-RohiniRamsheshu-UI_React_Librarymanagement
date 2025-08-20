@@ -1,4 +1,3 @@
-// App.js
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import BookAvailable from './components/BookAvailable';
@@ -7,14 +6,12 @@ import RentBook from './components/RentBook';
 import ReturnBook from './components/ReturnBook';
 
 function App() {
-  // 🔁 Shared refresh triggers
-  const [bookRefreshTrigger, setBookRefreshTrigger] = useState(0);
-  const [memberRefreshTrigger, setMemberRefreshTrigger] = useState(0);
+  const [refreshTrigger, setRefreshTrigger] = useState(false);
 
-  const refreshBooks = () => setBookRefreshTrigger(prev => prev + 1);
-  const refreshMembers = () => setMemberRefreshTrigger(prev => prev + 1);
+  const handleRefresh = () => {
+    setRefreshTrigger(prev => !prev); // Toggle trigger
+  };
 
-  // 🎨 Button style
   const buttonStyle = {
     padding: '14px 28px',
     fontSize: '18px',
@@ -27,7 +24,6 @@ function App() {
     minWidth: '150px'
   };
 
-  // 📱 App layout
   const appStyle = {
     backgroundColor: '#f4f4f4',
     minHeight: '100vh',
@@ -41,7 +37,6 @@ function App() {
       <div style={appStyle}>
         <h2 style={{ fontSize: '32px', marginBottom: '30px' }}>📚 Library Management</h2>
 
-        {/* 🚀 Top Navigation */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap', marginBottom: '30px' }}>
           <Link to="/book"><button style={buttonStyle}>Book Master</button></Link>
           <Link to="/members"><button style={buttonStyle}>Member Master</button></Link>
@@ -49,12 +44,11 @@ function App() {
           <Link to="/return"><button style={buttonStyle}>Return a Book</button></Link>
         </div>
 
-        {/* 🔁 Route Components with Refresh Hooks */}
         <Routes>
-          <Route path="/book" element={<BookAvailable refreshTrigger={bookRefreshTrigger} />} />
-          <Route path="/members" element={<MemberMaster refreshTrigger={memberRefreshTrigger} />} />
-          <Route path="/rent" element={<RentBook onSuccess={() => { refreshBooks(); refreshMembers(); }} />} />
-          <Route path="/return" element={<ReturnBook onSuccess={() => { refreshBooks(); refreshMembers(); }} />} />
+          <Route path="/book" element={<BookAvailable refreshTrigger={refreshTrigger} />} />
+          <Route path="/members" element={<MemberMaster refreshTrigger={refreshTrigger} />} />
+          <Route path="/rent" element={<RentBook onSuccess={handleRefresh} />} />
+          <Route path="/return" element={<ReturnBook onSuccess={handleRefresh} />} />
         </Routes>
       </div>
     </Router>
